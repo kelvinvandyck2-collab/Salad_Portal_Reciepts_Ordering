@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order - FreshBites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --green: #27ae60;
+            --bg: #f4f6f8;
+            --white: #fff;
+            --text: #2c3e50;
+            --radius: 10px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 450px;
+            width: 100%;
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 1.5rem;
+        }
+        h1 {
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+        p {
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ecf0f1;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            background-color: var(--green);
+            color: var(--white);
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #2ecc71;
+        }
+        .back-link {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--green);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <i class="fas fa-utensils"></i>
+            <span>FreshBites</span>
+        </div>
+        <h1>Track Your Order</h1>
+        <p>Enter your order number below to see its status.</p>
+        <form id="track-form">
+            <input type="text" id="order-number-input" class="form-input" placeholder="e.g., FB-12345 or 12345" required>
+            <button type="submit" class="btn">Track Order</button>
+        </form>
+        <a href="/order.html" class="back-link">Back to Main Page</a>
+    </div>
+
+    <script>
+        document.getElementById('track-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('order-number-input').value;
+            
+            // Extract just the numbers from the input (e.g., "FB-123" -> "123")
+            const orderId = input.replace(/[^0-9]/g, '');
+
+            if (orderId) {
+                // Redirect to the customer receipt page which has the tracking UI
+                window.location.href = `/customer-receipt.html?id=${orderId}`;
+            } else {
+                alert('Please enter a valid order number.');
+            }
+        });
+    </script>
+</body>
+</html>

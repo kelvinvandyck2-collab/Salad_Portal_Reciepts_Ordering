@@ -1,0 +1,12 @@
+[
+  { "name": "Green Goddess Salad", "price": 12.50 },
+  { "name": "Caesar Salad", "price": 10.75 },
+  { "name": "Quinoa Bowl", "price": 11.00 },
+  { "name": "Mediterranean Salad", "price": 13.25 },
+  { "name": "Asian Chicken Salad", "price": 14.50 },
+  { "name": "Fresh Orange Juice", "price": 5.00 },
+  { "name": "Green Detox Juice", "price": 6.50 },
+  { "name": "Apple Carrot Juice", "price": 5.75 },
+  { "name": "Beetroot Juice", "price": 6.25 },
+  { "name": "Pineapple Mint Juice", "price": 5.50 }
+]

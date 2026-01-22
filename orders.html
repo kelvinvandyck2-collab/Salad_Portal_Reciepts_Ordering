@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Orders - FreshBites</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --green: #27ae60;
+      --bg: #f4f6f8;
+      --white: #fff;
+      --gray: #7f8c8d;
+      --text: #2c3e50;
+      --radius: 10px;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px;
+      background: var(--green);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .sidebar-header { display: flex; align-items: center; margin-bottom: 2rem; }
+    .logo-icon { font-size: 24px; margin-right: 10px; }
+    .logo-text { font-size: 20px; font-weight: bold; }
+    .nav-list { list-style: none; padding: 0; }
+    .nav-item {
+      padding: 10px 15px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.3s;
+      color: var(--white);
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+    }
+    .nav-item i { margin-right: 10px; }
+    .nav-item:hover, .nav-item.active { background: rgba(255, 255, 255, 0.2); }
+    .main { flex: 1; padding: 30px; position: relative; overflow: hidden; }
+    .main::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url('/assets/background.jpeg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      z-index: -1;
+    }
+    .main > * { position: relative; z-index: 2; }
+    .card, .main-header {
+      background-color: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(5px);
+    }
+    .main-header {
+      margin-bottom: 30px;
+      padding: 1rem; border-radius: var(--radius);
+    }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: none;
+    }
+    .order-status-select {
+        min-width: 150px;
+    }
+
+    @media (max-width: 992px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; flex-direction: row; overflow-x: auto; align-items: center; }
+      .sidebar-header { margin-bottom: 0; }
+      .nav-list { display: flex; flex-direction: row; gap: 0.5rem; }
+      .main { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-seedling logo-icon"></i>
+        <span class="logo-text">FreshBites</span>
+      </div>
+      <nav>
+        <ul class="nav-list">
+            <li><a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="add-sale.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>New Sale</span></a></li>
+            <li><a href="orders.html" class="nav-item active"><i class="fas fa-concierge-bell"></i><span>Orders</span></a></li>
+            <li><a href="order-history.html" class="nav-item"><i class="fas fa-history"></i><span>Order History</span></a></li>
+            <li><a href="sales.html" class="nav-item"><i class="fas fa-cash-register"></i><span>Sales History</span></a></li>
+            <li><a href="menu-list.html" class="nav-item"><i class="fas fa-list-ul"></i><span>Menu List</span></a></li>
+            <li><a href="add-menu-item.html" class="nav-item"><i class="fas fa-utensils"></i><span>Add Menu Item</span></a></li>
+            <li><a href="expenses.html" class="nav-item"><i class="fas fa-money-bill-wave"></i><span>All Expenses</span></a></li>
+            <li><a href="analysis.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Analysis</span></a></li>
+            <li><a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+            <li><a href="login.html" class="nav-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="main-header d-flex justify-content-between align-items-center">
+        <h1>Incoming Orders (Staff View)</h1>
+        <a href="http://localhost:8081/order.html" target="_blank" class="btn btn-outline-success">
+            <i class="fas fa-external-link-alt me-2"></i>Customer Order Page
+        </a>
+      </header>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th></th> <!-- For the Save button -->
+                  <th>Dispatcher</th>
+                  <th>Order Time</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body">
+                <!-- Data will be dynamically inserted here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Dispatcher Details Modal -->
+  <div class="modal fade" id="dispatcherModal" tabindex="-1" aria-labelledby="dispatcherModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="dispatcherModalLabel">Assign Dispatcher</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="dispatcher-form">
+            <input type="hidden" id="dispatcher-order-id">
+            <div class="mb-3">
+              <label for="dispatcher-name" class="form-label">Dispatcher Name</label>
+              <input type="text" class="form-control" id="dispatcher-name" required>
+            </div>
+            <div class="mb-3">
+              <label for="dispatcher-contact" class="form-label">Dispatcher Contact</label>
+              <input type="text" class="form-control" id="dispatcher-contact" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Assign and Update Status</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const tableBody = document.getElementById('orders-table-body');
+
+        async function fetchAndRenderOrders() {
+            try {
+                const response = await fetch('/api/orders');
+                const orders = await response.json();
+
+                tableBody.innerHTML = '';
+                if (orders.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center p-4">No active orders.</td></tr>';
+                    return;
+                }
+
+                orders.forEach(order => {
+                    const row = document.createElement('tr');
+                    const orderDate = new Date(order.order_date).toLocaleString();
+                    const statuses = ['received', 'preparing', 'ready', 'delivered'];
+
+                    const statusDropdown = `
+                        <select class="form-select form-select-sm order-status-select" data-order-id="${order.order_id}">
+                            ${statuses.map(s => `<option value="${s}" ${order.order_status === s ? 'selected' : ''}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('')}
+                        </select>
+                    `;
+
+                    const dispatcherInfo = order.dispatcher_name
+                        ? `<div>${order.dispatcher_name}<br><small class="text-muted">${order.dispatcher_contact}</small></div>`
+                        : `<span class="text-muted">Not assigned</span>`;
+
+                    row.innerHTML = `
+                        <td>${order.order_id}</td>
+                        <td>${order.customer_name}<br><small class="text-muted">${order.customer_contact}</small></td>
+                        <td>${order.items}</td>
+                        <td class="fw-bold">GH₵${parseFloat(order.total_amount).toFixed(2)}</td>
+                        <td>${statusDropdown}</td>
+                        <td><button class="btn btn-sm btn-secondary save-status-btn" disabled data-order-id="${order.order_id}">Save</button></td>
+                        <td>${dispatcherInfo}</td>
+                        <td>${orderDate}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Failed to load orders:', error);
+                tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-danger p-4">Could not load orders.</td></tr>';
+            }
+        }
+
+        let dispatcherModal = null;
+        let currentStatusSelect = null;
+
+        tableBody.addEventListener('change', async (e) => {
+            if (e.target.classList.contains('order-status-select')) {
+                const orderId = e.target.dataset.orderId;
+                const newStatus = e.target.value;
+                const selectElement = e.target;
+                const saveButton = selectElement.parentElement.nextElementSibling.querySelector('.save-status-btn');
+
+                if (newStatus === 'ready') {
+                    // Show modal to get dispatcher details
+                    dispatcherModal = new bootstrap.Modal(document.getElementById('dispatcherModal'));
+                    document.getElementById('dispatcher-order-id').value = orderId;
+                    // Clear previous dispatcher details if any
+                    document.getElementById('dispatcher-name').value = '';
+                    document.getElementById('dispatcher-contact').value = '';
+                    dispatcherModal.show();
+
+                    // If modal is dismissed without saving, revert the dropdown
+                    dispatcherModal._element.addEventListener('hidden.bs.modal', () => {
+                        if (selectElement.value === 'ready' && !selectElement.dataset.savedReady) {
+                            selectElement.value = selectElement.dataset.previousStatus;
+                            saveButton.disabled = true;
+                            saveButton.classList.remove('btn-warning');
+                            saveButton.classList.add('btn-secondary');
+                        }
+                        delete selectElement.dataset.savedReady; // Clean up flag
+                    }, { once: true });
+                } else {
+                    // Enable save button for other status changes
+                    saveButton.disabled = false;
+                    saveButton.classList.remove('btn-secondary');
+                    saveButton.classList.add('btn-warning'); // Indicate unsaved changes
+                }
+            }
+        });
+
+        tableBody.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('save-status-btn')) {
+                const orderId = e.target.dataset.orderId;
+                const saveButton = e.target;
+                const selectElement = saveButton.parentElement.previousElementSibling.querySelector('.order-status-select');
+                const newStatus = selectElement.value;
+
+                await updateOrderStatus(orderId, newStatus);
+                
+                saveButton.disabled = true;
+                saveButton.classList.remove('btn-warning');
+                saveButton.classList.add('btn-secondary');
+            }
+        });
+
+        document.getElementById('dispatcher-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const orderId = document.getElementById('dispatcher-order-id').value;
+            const dispatcherName = document.getElementById('dispatcher-name').value;
+            const dispatcherContact = document.getElementById('dispatcher-contact').value;
+
+            await updateOrderStatus(orderId, 'ready', { dispatcherName, dispatcherContact });
+
+            // Mark the dropdown as saved so it doesn't revert on modal close
+            const selectElement = document.querySelector(`.order-status-select[data-order-id="${orderId}"]`);
+            if (selectElement) {
+                selectElement.dataset.savedReady = 'true';
+            }
+
+            dispatcherModal.hide();
+            document.getElementById('dispatcher-form').reset();
+        });
+
+        async function updateOrderStatus(orderId, status, details = {}) {
+            try {
+                const body = { status, ...details };
+                const response = await fetch(`/api/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (!response.ok) throw new Error('Failed to update status');
+                fetchAndRenderOrders(); // Refresh the table immediately on success
+            } catch (error) {
+                console.error('Failed to update order status:', error);
+                alert('Could not update order status.');
+                if (currentStatusSelect) fetchAndRenderOrders(); // Re-render to reset dropdown on failure
+            }
+        }
+
+        fetchAndRenderOrders();
+        // Refresh orders every 30 seconds
+        setInterval(fetchAndRenderOrders, 30000);
+    });
+  </script>
+</body>
+</html>

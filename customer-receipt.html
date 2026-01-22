@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Order - FreshBites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --green: #27ae60;
+            --bg: #f4f6f8;
+            --white: #fff;
+            --gray: #7f8c8d;
+            --text: #2c3e50;
+            --radius: 10px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        h1, h2 {
+            color: var(--green);
+            text-align: center;
+        }
+        .receipt-details, .receipt-items, .receipt-total {
+            margin-bottom: 20px;
+        }
+        .receipt-details p {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        .receipt-items table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .receipt-items th, .receipt-items td {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .receipt-items th {
+            text-align: left;
+            color: #777;
+            font-weight: 500;
+        }
+        .receipt-total {
+            border-top: 2px solid var(--green);
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .receipt-total p {
+            display: flex;
+            justify-content: space-between;
+        }
+        #status-container {
+            margin-top: 2rem;
+        }
+        .status-step {
+            padding: 1rem;
+            border-left: 4px solid #ddd;
+            margin-left: 1rem;
+            position: relative;
+            text-align: left;
+        }
+        .status-step::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ddd;
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .status-step.completed { border-left-color: var(--green); }
+        .status-step.completed::before { background: var(--green); }
+        .status-step.active { font-weight: bold; }
+        .status-step.active::before { background: #f39c12; transform: translateY(-50%) scale(1.2); }
+    </style>
+</head>
+<body>
+    <div class="container" id="receipt-container">
+        <h1>Thank You!</h1>
+        <div id="order-details">
+            <!-- Order details will be loaded here -->
+        </div>
+
+        <h2>Order Tracker</h2>
+        <div id="status-container">
+            <div class="status-step" data-status="received"><h4>Order Received</h4></div>
+            <div class="status-step" data-status="preparing"><h4>Preparing</h4></div>
+            <div class="status-step" data-status="ready"><h4>Ready for Pickup/Delivery</h4></div>
+            <div class="status-step" data-status="delivered"><h4>Delivered/Completed</h4></div>
+        </div>
+        <div id="dispatcher-info" style="display: none; text-align: center; margin-top: 1.5rem; padding: 1rem; background: #e8f5e9; border-radius: var(--radius);">
+            <p class="mb-1">Your order is with our dispatcher!</p>
+            <p><strong>Name:</strong> <span id="dispatcher-name"></span> | <strong>Contact:</strong> <span id="dispatcher-contact"></span></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get('id');
+            const orderDetailsContainer = document.getElementById('order-details');
+
+            if (!orderId) {
+                orderDetailsContainer.innerHTML = '<p class="text-center">No order ID provided.</p>';
+                return;
+            }
+
+            async function fetchOrderData() {
+                try {
+                    const response = await fetch(`http://localhost:8081/api/orders/${orderId}`);
+                    if (!response.ok) throw new Error('Order not found');
+                    const order = await response.json();
+
+                    let itemsHtml = '';
+                    order.items.forEach(item => {
+                        itemsHtml += `
+                            <tr>
+                                <td>${item.quantity}x ${item.name}</td>
+                                <td style="text-align: right;">GH₵${(item.quantity * item.unit_price).toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+
+                    orderDetailsContainer.innerHTML = `
+                        <div class="receipt-details">
+                            <p><span>Order ID:</span> <strong>#${order.order_id}</strong></p>
+                            <p><span>Name:</span> <span>${order.customer_name}</span></p>
+                            <p><span>Date:</span> <span>${new Date(order.order_date).toLocaleString()}</span></p>
+                        </div>
+                        <div class="receipt-items">
+                            <table>
+                                <thead><tr><th>Item</th><th style="text-align: right;">Price</th></tr></thead>
+                                <tbody>${itemsHtml}</tbody>
+                            </table>
+                        </div>
+                        <div class="receipt-total">
+                            <p><span>Total:</span> <span>GH₵${parseFloat(order.total_amount).toFixed(2)}</span></p>
+                        </div>
+                    `;
+
+                    // Update tracker status
+                    const statuses = ['received', 'preparing', 'ready', 'delivered'];
+                    const currentStatusIndex = statuses.indexOf(order.order_status);
+                    const statusSteps = document.querySelectorAll('.status-step');
+                    statusSteps.forEach((step, index) => {
+                        step.classList.remove('completed', 'active');
+                        if (index <= currentStatusIndex) step.classList.add('completed');
+                        if (index === currentStatusIndex) step.classList.add('active');
+                    });
+
+                    // Show dispatcher info if available and status is 'ready' or 'delivered'
+                    if (order.dispatcher_name && (order.order_status === 'ready' || order.order_status === 'delivered')) {
+                        document.getElementById('dispatcher-name').textContent = order.dispatcher_name;
+                        document.getElementById('dispatcher-contact').textContent = order.dispatcher_contact;
+                        document.getElementById('dispatcher-info').style.display = 'block';
+                    }
+
+                } catch (error) {
+                    orderDetailsContainer.innerHTML = `<p class="text-center" style="color:red;">${error.message}</p>`;
+                }
+            }
+
+            fetchOrderData();
+            // Refresh the order status every 15 seconds
+            setInterval(fetchOrderData, 15000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analysis - FreshBites</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --green: #27ae60;
+      --red: #e74c3c;
+      --orange: #f39c12;
+      --blue: #3498db;
+      --bg: #f4f6f8;
+      --white: #fff;
+      --gray: #7f8c8d;
+      --text: #2c3e50;
+      --radius: 10px;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: var(--green); color: var(--white); display: flex; flex-direction: column; padding: 20px; }
+    .sidebar-header { display: flex; align-items: center; margin-bottom: 2rem; }
+    .logo-icon { font-size: 24px; margin-right: 10px; }
+    .logo-text { font-size: 20px; font-weight: bold; }
+    .nav-list { list-style: none; padding: 0; }
+    .nav-item { padding: 10px 15px; border-radius: var(--radius); display: flex; align-items: center; cursor: pointer; transition: background 0.3s; color: var(--white); text-decoration: none; margin-bottom: 0.5rem; }
+    .nav-item i { margin-right: 10px; }
+    .nav-item:hover, .nav-item.active { background: rgba(255, 255, 255, 0.2); }
+    .main { flex: 1; padding: 30px; }
+    .main {
+      flex: 1;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+    .main::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('/assets/background.jpeg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      z-index: -1;
+    }
+    .main > * {
+      position: relative;
+      z-index: 2;
+    }
+    .card, .main-header {
+      background-color: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(5px);
+    }
+    .main-header {
+      margin-bottom: 30px;
+      padding: 1rem; border-radius: var(--radius);
+    }
+    .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); border: none; margin-bottom: 2rem; }
+    .card-header { font-weight: bold; }
+    .stat-card { text-align: center; }
+    .stat-card .stat-value { font-size: 2.5rem; font-weight: 700; color: var(--green); }
+    .stat-card .stat-value.negative { color: var(--red); }
+    .stat-card .stat-label { font-size: 1rem; color: var(--gray); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-seedling logo-icon"></i>
+        <span class="logo-text">FreshBites</span>
+      </div>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="add-sale.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>New Sale</span></a></li>
+            <li><a href="orders.html" class="nav-item"><i class="fas fa-concierge-bell"></i><span>Orders</span></a></li>
+            <li><a href="sales.html" class="nav-item"><i class="fas fa-history"></i><span>Transaction History</span></a></li>
+            <li><a href="menu-list.html" class="nav-item"><i class="fas fa-list-ul"></i><span>Menu List</span></a></li>
+            <li><a href="add-menu-item.html" class="nav-item"><i class="fas fa-utensils"></i><span>Add Menu Item</span></a></li>
+            <li><a href="expenses.html" class="nav-item"><i class="fas fa-money-bill-wave"></i><span>All Expenses</span></a></li>
+            <li><a href="analysis.html" class="nav-item active"><i class="fas fa-chart-pie"></i><span>Analysis</span></a></li>
+            <li><a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+            <li><a href="login.html" class="nav-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="main-header">
+        <h1>Business Analysis</h1>
+      </header>
+
+      <!-- Summary Cards -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        <div class="col">
+          <div class="card stat-card"><div class="card-body"><div id="total-revenue" class="stat-value">GH₵0</div><div class="stat-label">Total Revenue</div></div></div>
+        </div>
+        <div class="col">
+          <div class="card stat-card"><div class="card-body"><div id="total-expenses" class="stat-value negative">GH₵0</div><div class="stat-label">Total Expenses</div></div></div>
+        </div>
+        <div class="col">
+          <div class="card stat-card"><div class="card-body"><div id="net-profit" class="stat-value">GH₵0</div><div class="stat-label">Net Profit</div></div></div>
+        </div>
+        <div class="col">
+          <div class="card stat-card"><div class="card-body"><div id="total-orders" class="stat-value" style="color: var(--blue);">0</div><div class="stat-label">Total Online Orders</div></div></div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header">Monthly Performance (Sales vs Expenses)</div>
+            <div class="card-body"><canvas id="sales-vs-expenses-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header">Expense Breakdown</div>
+            <div class="card-body"><canvas id="expense-category-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/vendor/chartjs/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const formatCurrency = (value) => `GH₵${parseFloat(value).toFixed(2)}`;
+
+      try {
+        const response = await fetch('/api/analysis-data');
+        const data = await response.json();
+
+        // Populate summary cards
+        document.getElementById('total-revenue').textContent = formatCurrency(data.summary.totalRevenue);
+        document.getElementById('total-expenses').textContent = formatCurrency(data.summary.totalExpenses);
+        const netProfitEl = document.getElementById('net-profit');
+        netProfitEl.textContent = formatCurrency(data.summary.netProfit);
+        if (data.summary.netProfit < 0) {
+            netProfitEl.classList.add('negative');
+        }
+        document.getElementById('total-orders').textContent = data.summary.totalOrders;
+
+        // --- Sales vs Expenses Chart (Line) ---
+        const salesVsExpensesCtx = document.getElementById('sales-vs-expenses-chart').getContext('2d');
+        new Chart(salesVsExpensesCtx, {
+          type: 'line',
+          data: {
+            labels: data.performance.labels,
+            datasets: [{
+              label: 'Total Sales',
+              data: data.performance.sales,
+              borderColor: 'rgba(39, 174, 96, 1)',
+              backgroundColor: 'rgba(39, 174, 96, 0.1)',
+              fill: true,
+              tension: 0.1
+            }, {
+              label: 'Total Expenses',
+              data: data.performance.expenses,
+              borderColor: 'rgba(231, 76, 60, 1)',
+              backgroundColor: 'rgba(231, 76, 60, 0.1)',
+              fill: true,
+              tension: 0.1
+            }, {
+              label: 'Online Orders',
+              data: data.performance.orders,
+              borderColor: 'rgba(52, 152, 219, 1)',
+              backgroundColor: 'rgba(52, 152, 219, 0.1)',
+              fill: true,
+              tension: 0.1
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value, index, values) {
+                        return 'GH₵' + value;
+                    }
+                }
+              }
+            }
+          }
+        });
+
+        // --- Expense Category Chart (Pie) ---
+        const expenseCategoryCtx = document.getElementById('expense-category-chart').getContext('2d');
+        new Chart(expenseCategoryCtx, {
+          type: 'doughnut',
+          data: {
+            labels: data.expenseBreakdown.map(e => e.category),
+            datasets: [{
+              label: 'Expenses by Category',
+              data: data.expenseBreakdown.map(e => e.total),
+              backgroundColor: [
+                'rgba(26, 188, 156, 0.8)',
+                'rgba(52, 152, 219, 0.8)',
+                'rgba(241, 196, 15, 0.8)',
+                'rgba(230, 126, 34, 0.8)',
+                'rgba(155, 89, 182, 0.8)',
+                'rgba(52, 73, 94, 0.8)'
+              ],
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed !== null) {
+                                label += formatCurrency(context.parsed);
+                            }
+                            return label;
+                        }
+                    }
+                }
+            }
+          }
+        });
+
+      } catch (error) {
+        console.error('Failed to load analysis data:', error);
+        document.querySelector('.main').innerHTML = '<h1>Error loading analysis data.</h1>';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Menu - FreshBites</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --green: #27ae60;
+      --bg: #f4f6f8;
+      --white: #fff;
+      --text: #2c3e50;
+      --radius: 10px;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px;
+      background: var(--green);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .sidebar-header { display: flex; align-items: center; margin-bottom: 2rem; }
+    .logo-icon { font-size: 24px; margin-right: 10px; }
+    .logo-text { font-size: 20px; font-weight: bold; }
+    .nav-list { list-style: none; padding: 0; }
+    .nav-item {
+      padding: 10px 15px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.3s;
+      color: var(--white);
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+    }
+    .nav-item i { margin-right: 10px; }
+    .nav-item:hover, .nav-item.active { background: rgba(255, 255, 255, 0.2); }
+    .main { flex: 1; padding: 30px; }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: none;
+    }
+    .main-header { margin-bottom: 30px; }
+    #add-item-form {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+    }
+    .new-item-row {
+        background-color: #e8f5e9; /* A light green to highlight the new row */
+        transition: background-color 2s;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-seedling logo-icon"></i>
+        <span class="logo-text">FreshBites</span>
+      </div>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="add-sale.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>New Sale</span></a></li>
+            <li><a href="orders.html" class="nav-item"><i class="fas fa-concierge-bell"></i><span>Orders</span></a></li>
+            <li><a href="sales.html" class="nav-item"><i class="fas fa-history"></i><span>Transaction History</span></a></li>
+            <li><a href="menu-list.html" class="nav-item active"><i class="fas fa-list-ul"></i><span>Menu List</span></a></li>
+            <li><a href="add-menu-item.html" class="nav-item"><i class="fas fa-utensils"></i><span>Add Menu Item</span></a></li>
+            <li><a href="expenses.html" class="nav-item"><i class="fas fa-money-bill-wave"></i><span>All Expenses</span></a></li>
+            <li><a href="analysis.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Analysis</span></a></li>
+            <li><a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+            <li><a href="login.html" class="nav-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="main-header">
+        <h1>Manage Menu Items</h1>
+      </header>
+
+      <!-- Add New Item Form -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5>Add New Menu Item</h5>
+        </div>
+        <div class="card-body">
+          <form id="add-item-form">
+            <div class="flex-grow-1">
+              <label for="item-name" class="form-label">Item Name</label>
+              <input type="text" class="form-control" id="item-name" placeholder="e.g., Jollof Rice" required>
+            </div>
+            <div style="width: 200px;">
+              <label for="item-price" class="form-label">Price (GH₵)</label>
+              <input type="number" class="form-control" id="item-price" placeholder="e.g., 25.00" step="0.01" min="0" required>
+            </div>
+            <button type="submit" class="btn btn-success">Add Item</button>
+          </form>
+          <div id="form-feedback" class="mt-2"></div>
+        </div>
+      </div>
+
+      <!-- Menu List Table -->
+      <div class="card">
+        <div class="card-header">
+            <h5>Current Menu</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="menu-table-body">
+                <!-- Data will be dynamically inserted here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tableBody = document.getElementById('menu-table-body');
+        const form = document.getElementById('add-item-form');
+        const feedbackDiv = document.getElementById('form-feedback');
+
+        // --- Data Fetching and Rendering ---
+
+        async function fetchAndRenderMenu() {
+            try {
+                const response = await fetch('/api/menu');
+                if (!response.ok) throw new Error('Network response was not ok.');
+                const menuItems = await response.json();
+
+                tableBody.innerHTML = ''; // Clear existing table
+                if (menuItems.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" class="text-center p-4">No menu items found.</td></tr>';
+                    return;
+                }
+                menuItems.forEach(item => {
+                    const row = createMenuItemRow(item);
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Failed to load menu:', error);
+                tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-danger p-4">Could not load menu.</td></tr>';
+            }
+        }
+
+        function createMenuItemRow(item) {
+            const row = document.createElement('tr');
+            row.dataset.itemId = item.item_id || item.id;
+            row.innerHTML = `
+                <td>${item.item_id || item.id}</td>
+                <td>${item.name}</td>
+                <td class="fw-bold">GH₵${parseFloat(item.price).toFixed(2)}</td>
+                <td>
+                    <button class="btn btn-sm btn-danger delete-btn" data-id="${item.item_id || item.id}">Delete</button>
+                </td>
+            `;
+            return row;
+        }
+
+        // --- Form Submission ---
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('item-name');
+            const priceInput = document.getElementById('item-price');
+            feedbackDiv.textContent = '';
+
+            const newItem = {
+                name: nameInput.value.trim(),
+                price: parseFloat(priceInput.value)
+            };
+
+            try {
+                const response = await fetch('/api/menu-items', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newItem)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to add item.');
+                }
+
+                // **This is the key part**
+                // We append the new row directly, preventing the list from disappearing.
+                const newRow = createMenuItemRow(result);
+                tableBody.prepend(newRow); // Prepend to show it at the top
+                newRow.classList.add('new-item-row'); // Add highlight class
+                setTimeout(() => newRow.classList.remove('new-item-row'), 2000); // Remove highlight after 2s
+
+                // Clear form and show success message
+                form.reset();
+                feedbackDiv.innerHTML = `<div class="alert alert-success py-2">Successfully added "${result.name}"!</div>`;
+                setTimeout(() => feedbackDiv.innerHTML = '', 3000);
+
+            } catch (error) {
+                console.error('Error adding menu item:', error);
+                feedbackDiv.innerHTML = `<div class="alert alert-danger py-2">${error.message}</div>`;
+            }
+        });
+
+        // --- Deletion ---
+        tableBody.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('delete-btn')) {
+                const button = e.target;
+                const itemId = button.dataset.id;
+                const row = button.closest('tr');
+                const itemName = row.cells[1].textContent;
+
+                if (confirm(`Are you sure you want to delete "${itemName}"? This cannot be undone.`)) {
+                    try {
+                        const response = await fetch(`/api/menu-items/${itemId}`, {
+                            method: 'DELETE'
+                        });
+
+                        if (response.ok) {
+                            row.remove(); // Remove the row from the table on success
+                        } else {
+                            const result = await response.json();
+                            throw new Error(result.error || 'Failed to delete item.');
+                        }
+                    } catch (error) {
+                        console.error('Error deleting item:', error);
+                        alert(`Could not delete item: ${error.message}`);
+                    }
+                }
+            }
+        });
+
+
+        // Initial load
+        fetchAndRenderMenu();
+    });
+  </script>
+</body>
+</html>

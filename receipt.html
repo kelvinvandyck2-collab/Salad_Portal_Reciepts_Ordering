@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sale Receipt - FreshBites</title>  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-color: #eef2f5;
+      font-family: 'Roboto Mono', monospace, sans-serif;
+      color: #333;
+    }
+    .receipt-container {
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 30px;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 25px;
+      border-bottom: 1px dashed #ccc;
+      padding-bottom: 15px;
+    }
+    .receipt-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .receipt-header p {
+      margin: 5px 0 0;
+      color: #555;
+      font-size: 0.9rem;
+    }
+    .receipt-details, .receipt-items, .receipt-total {
+      margin-bottom: 20px;
+    }
+    .receipt-details p {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+    .receipt-items table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .receipt-items th, .receipt-items td {
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .receipt-items th {
+      text-align: left;
+      color: #777;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .receipt-items .text-end {
+      text-align: right;
+    }
+    .receipt-total {
+      border-top: 2px solid #333;
+      padding-top: 15px;
+      margin-top: 15px;
+    }
+    .receipt-total p {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .receipt-footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      color: #777;
+    }
+    .actions {
+      text-align: center;
+      margin-top: 30px;
+    }
+    .btn {
+        border-radius: 20px;
+        padding: 10px 25px;
+    }
+    @media print {
+      body {
+        background-color: #fff;
+      }
+      .receipt-container {
+        box-shadow: none;
+        margin: 0;
+        max-width: 100%;
+      }
+      .actions {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container" id="receipt-content">
+    <!-- Content will be dynamically generated here -->
+    <div class="text-center p-5">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-success" onclick="window.print()"><i class="fas fa-print me-2"></i>Print Receipt</button>
+    <button id="download-btn" class="btn btn-info"><i class="fas fa-file-pdf me-2"></i>Download PDF</button>
+    <a href="/sales.html" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Sales History</a>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const receiptContent = document.getElementById('receipt-content');
+      const urlParams = new URLSearchParams(window.location.search);
+      const saleId = urlParams.get('saleId');
+
+      if (!saleId) {
+        receiptContent.innerHTML = '<p class="text-center text-danger">Error: No Sale ID provided.</p>';
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/sales/${saleId}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Sale not found.');
+        }
+
+        let itemsHtml = '';
+        data.items.forEach(item => {
+          itemsHtml += `
+            <tr>
+              <td>${item.quantity}x ${item.product_name}</td>
+              <td class="text-end">GH₵${(item.quantity * item.unit_price).toFixed(2)}</td>
+            </tr>
+          `;
+        });
+
+        const saleDate = new Date(data.sale_date).toLocaleString();
+
+        receiptContent.innerHTML = `
+          <div class="receipt-header">
+            <h2>FreshBites</h2>
+            <p>Your Healthy Choice</p>
+          </div>
+          <div class="receipt-details">
+            <p><span>Receipt #:</span> <span>${data.sale_id}</span></p>
+            <p><span>Date:</span> <span>${saleDate}</span></p>
+          </div>
+          <div class="receipt-items">
+            <table>
+              <thead>
+                <tr><th>Item</th><th class="text-end">Price</th></tr>
+              </thead>
+              <tbody>${itemsHtml}</tbody>
+            </table>
+          </div>
+          <div class="receipt-total">
+            <p><span>Total:</span> <span>GH₵${parseFloat(data.total_amount).toFixed(2)}</span></p>
+            <p><span>Payment:</span> <span>${data.payment_method}</span></p>
+          </div>
+          <div class="receipt-footer">
+            <p>Thank you for your purchase!</p>
+          </div>
+        `;
+      } catch (error) {
+        receiptContent.innerHTML = `<p class="text-center text-danger">Error: ${error.message}</p>`;
+      }
+    });
+
+    const downloadPDF = () => {
+        const receiptElement = document.getElementById('receipt-content');
+        const saleId = new URLSearchParams(window.location.search).get('saleId');
+        const fileName = `FreshBites-Receipt-${saleId || '000'}.pdf`;
+
+        html2canvas(receiptElement, { scale: 2 }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            
+            // A4 dimensions: 210mm x 297mm. Receipt is narrow.
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [297, 210] });
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, 0, undefined, 'FAST');
+            pdf.save(fileName);
+        });
+    };
+
+    document.getElementById('download-btn').addEventListener('click', downloadPDF);
+  </script>
+</body>
+</html>

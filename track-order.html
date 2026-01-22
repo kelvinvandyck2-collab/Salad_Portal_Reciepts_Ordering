@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order - FreshBites</title>
+    <style>
+        :root {
+            --green: #27ae60;
+            --bg: #f4f6f8;
+            --white: #fff;
+            --gray: #7f8c8d;
+            --text: #2c3e50;
+            --radius: 10px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        h1 {
+            color: var(--green);
+        }
+        #status-container {
+            margin-top: 2rem;
+        }
+        .status-step {
+            padding: 1rem;
+            border-left: 4px solid #ddd;
+            margin-left: 1rem;
+            position: relative;
+            text-align: left;
+        }
+        .status-step::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ddd;
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .status-step.completed {
+            border-left-color: var(--green);
+        }
+        .status-step.completed::before {
+            background: var(--green);
+        }
+        .status-step.active {
+            font-weight: bold;
+        }
+        .status-step.active::before {
+            background: #f39c12;
+            transform: translateY(-50%) scale(1.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Order Tracker</h1>
+        <p>Order ID: <strong id="order-id"></strong></p>
+        <div id="status-container">
+            <div class="status-step" data-status="received">
+                <h4>Order Received</h4>
+                <p>We've got your order and will start preparing it soon.</p>
+            </div>
+            <div class="status-step" data-status="preparing">
+                <h4>Preparing</h4>
+                <p>Your meal is being prepared by our chefs.</p>
+            </div>
+            <div class="status-step" data-status="ready">
+                <h4>Ready for Pickup/Delivery</h4>
+                <p>Your order is ready and waiting for you or our driver.</p>
+            </div>
+            <div class="status-step" data-status="delivered">
+                <h4>Delivered/Completed</h4>
+                <p>Enjoy your meal!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get('id');
+            const orderIdEl = document.getElementById('order-id');
+
+            if (orderId) {
+                orderIdEl.textContent = orderId;
+                // Fetch order status from the customer server
+                fetch(`http://localhost:8081/api/orders/${orderId}/status`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const statuses = ['received', 'preparing', 'ready', 'delivered'];
+                        const currentStatusIndex = statuses.indexOf(data.status);
+                        const statusSteps = document.querySelectorAll('.status-step');
+                        statusSteps.forEach((step, index) => {
+                            if (index < currentStatusIndex) step.classList.add('completed');
+                            if (index === currentStatusIndex) step.classList.add('active', 'completed');
+                        });
+                    });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FreshBites - Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --green: #27ae60;
+      --green-light: #2ecc71;
+      --red: #e74c3c;
+      --orange: #f39c12;
+      --blue: #3498db;
+      --bg: #f4f6f8;
+      --white: #fff;
+      --gray: #7f8c8d;
+      --text: #2c3e50;
+      --radius: 10px;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--green);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo-icon {
+      font-size: 24px;
+      margin-right: 10px;
+    }
+
+    .logo-text {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-item {
+      padding: 10px 15px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.3s;
+      color: var(--white);
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-item i {
+      margin-right: 10px;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('/assets/background.jpeg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      z-index: -1;
+    }
+
+    .main > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card, .main-header {
+      background-color: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(5px);
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding: 1rem; border-radius: var(--radius);
+    }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--green);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: bold;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--white);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.3s;
+      margin-bottom: 20px;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-label {
+      color: var(--gray);
+      font-size: 14px;
+    }
+
+    .card-icon {
+      font-size: 22px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .card-icon.green { background: var(--green-light); color: white; }
+    .card-icon.red { background: var(--red); color: white; }
+    .card-icon.orange { background: var(--orange); color: white; }
+    .card-icon.blue { background: var(--blue); color: white; }
+
+    .card-body {
+      margin-top: 15px;
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .card-change {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+
+    .activity-list .activity-item {
+      display: flex;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .activity-list .activity-item:last-child {
+      border-bottom: none;
+    }
+    .activity-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      color: white;
+    }
+    .activity-icon.sale { background: var(--green); }
+    .activity-icon.expense { background: var(--red); }
+    .activity-details { flex: 1; }
+    .activity-amount { font-weight: bold; }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; }
+      .nav-item { flex: 1; justify-content: center; }
+      .main { padding: 20px; }
+      .cards-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-seedling logo-icon"></i>
+        <span class="logo-text">FreshBites</span>
+      </div>
+      <nav class="nav">
+        <ul class="nav-list">
+            <li><a href="index.html" class="nav-item active"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="add-sale.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>New Sale</span></a></li>
+            <li><a href="orders.html" class="nav-item"><i class="fas fa-concierge-bell"></i><span>Orders</span></a></li>
+            <li><a href="sales.html" class="nav-item"><i class="fas fa-history"></i><span>Transaction History</span></a></li>
+            <li><a href="menu-list.html" class="nav-item"><i class="fas fa-list-ul"></i><span>Menu List</span></a></li>
+            <li><a href="add-menu-item.html" class="nav-item"><i class="fas fa-utensils"></i><span>Add Menu Item</span></a></li>
+            <li><a href="expenses.html" class="nav-item"><i class="fas fa-money-bill-wave"></i><span>All Expenses</span></a></li>
+            <li><a href="analysis.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Analysis</span></a></li>
+            <li><a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+            <li><a href="login.html" class="nav-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Header -->
+      <header class="main-header">
+        <h1>Dashboard</h1>
+        <div class="user-controls">
+          <span id="user-greeting" class="greeting"></span>
+          <div id="user-avatar" class="user-avatar"></div>
+        </div>
+      </header>
+
+      <!-- Dashboard Cards -->
+      <section class="cards-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">Total Sales</span>
+            <i class="fas fa-shopping-cart card-icon green"></i>
+          </div>
+          <div class="card-body">
+            <h3 class="card-value" id="stats-total-sales">GH₵0.00</h3>
+            <p class="card-change">Today's Sales</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">Expenses</span>
+            <i class="fas fa-money-bill-wave card-icon red"></i>
+          </div>
+          <div class="card-body">
+            <h3 class="card-value" id="stats-total-expenses">GH₵0.00</h3>
+            <p class="card-change">Today's Expenses</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">Net Profit</span>
+            <i class="fas fa-chart-line card-icon orange"></i>
+          </div>
+          <div class="card-body">
+            <h3 class="card-value" id="stats-net-profit">GH₵0.00</h3>
+            <p class="card-change">Today's Net Profit</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">Today's Customers</span>
+            <i class="fas fa-users card-icon blue"></i>
+          </div>
+          <div class="card-body">
+            <h3 class="card-value" id="stats-customers">0</h3>
+            <p class="card-change">Today's Customers</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+          <div class="card-header">
+              <h5 class="card-label">Recent Activity</h5>
+          </div>
+          <div id="activity-list" class="card-body activity-list"></div>
+      </section>
+    </main>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Fetch user session data to update header
+        fetch('/api/user-session')
+            .then(response => response.json())
+            .then(user => {
+                if (user.loggedIn) {
+                    const greetingEl = document.getElementById('user-greeting');
+                    const avatarEl = document.getElementById('user-avatar');
+                    const capitalizedUsername = user.username.charAt(0).toUpperCase() + user.username.slice(1);
+                    
+                    greetingEl.textContent = `Welcome, ${capitalizedUsername}`;
+                    avatarEl.textContent = capitalizedUsername.charAt(0);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching user session:', error);
+            });
+
+        fetch('/api/dashboard-stats')
+            .then(response => response.json())
+            .then(data => {
+                const formatCurrency = (value) => `GH₵${parseFloat(value).toFixed(2)}`;
+
+                document.getElementById('stats-total-sales').textContent = formatCurrency(data.totalSales);
+                document.getElementById('stats-total-expenses').textContent = formatCurrency(data.totalExpenses);
+                document.getElementById('stats-net-profit').textContent = formatCurrency(data.netProfit);
+                document.getElementById('stats-customers').textContent = data.customerCount;
+                document.getElementById('stats-total-orders').textContent = data.orderCount;
+
+                // Update color for net profit
+                const netProfitEl = document.getElementById('stats-net-profit');
+                netProfitEl.classList.toggle('positive', data.netProfit >= 0);
+                netProfitEl.classList.toggle('negative', data.netProfit < 0);
+            })
+            .catch(error => console.error('Error fetching dashboard stats:', error));
+
+        const activityList = document.getElementById('activity-list');
+        fetch('/api/recent-activity')
+            .then(response => response.json())
+            .then(activities => {
+                if (activities.length === 0) {
+                    activityList.innerHTML = '<p class="text-center text-muted p-3">No recent activity.</p>';
+                    return;
+                }
+                activities.forEach(activity => {
+                    const item = document.createElement('div');
+                    item.className = 'activity-item';
+
+                    const isSale = activity.type === 'sale';
+                    const iconClass = isSale ? 'sale' : 'expense';
+                    const icon = isSale ? 'fa-cash-register' : 'fa-receipt';
+                    const amountClass = isSale ? 'positive' : 'negative';
+                    const description = isSale ? `Sale: ${activity.description}` : `Expense: ${activity.description}`;
+
+                    item.innerHTML = `
+                        <div class="activity-icon ${iconClass}"><i class="fas ${icon}"></i></div>
+                        <div class="activity-details">${description}</div>
+                        <div class="activity-amount ${amountClass}">GH₵${parseFloat(activity.amount).toFixed(2)}</div>
+                    `;
+                    activityList.appendChild(item);
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching recent activity:', error);
+                activityList.innerHTML = '<p class="text-center text-danger p-3">Could not load activity.</p>';
+            });
+    });
+  </script>
+</body>
+</html>

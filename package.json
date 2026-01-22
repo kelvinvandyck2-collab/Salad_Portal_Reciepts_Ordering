@@ -1,0 +1,17 @@
+{
+  "name": "freshbites",
+  "version": "1.0.0",
+  "description": "FreshBites Restaurant Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start-customer": "node customer-server.js",
+    "start-all": "concurrently \"npm run start\" \"npm run start-customer\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "cors": "^2.8.5"
+  }
+}

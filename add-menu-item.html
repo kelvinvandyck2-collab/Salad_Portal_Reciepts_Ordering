@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Menu Item - FreshBites</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --green: #27ae60;
+      --bg: #f4f6f8;
+      --white: #fff;
+      --gray: #7f8c8d;
+      --text: #2c3e50;
+      --radius: 10px;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px;
+      background: var(--green);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .sidebar-header { display: flex; align-items: center; margin-bottom: 2rem; }
+    .logo-icon { font-size: 24px; margin-right: 10px; }
+    .logo-text { font-size: 20px; font-weight: bold; }
+    .nav-list { list-style: none; padding: 0; }
+    .nav-item {
+      padding: 10px 15px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.3s;
+      color: var(--white);
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+    }
+    .nav-item i { margin-right: 10px; }
+    .nav-item:hover, .nav-item.active { background: rgba(255, 255, 255, 0.2); }
+    .main { flex: 1; padding: 30px; }
+    .main {
+      flex: 1;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+    .main::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('/assets/background.jpeg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      z-index: -1;
+    }
+    .main > * {
+      position: relative;
+      z-index: 2;
+    }
+    .card, .main-header {
+      background-color: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(5px);
+    }
+    .main-header {
+      margin-bottom: 30px;
+      padding: 1rem; border-radius: var(--radius);
+    }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: none;
+    }
+    .card-header { font-weight: bold; }
+    .form-control, .form-select {
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+    }
+    .btn-primary {
+        background: var(--green);
+        border-color: var(--green);
+        border-radius: var(--radius);
+        padding: 0.75rem 1.5rem;
+    }
+    .btn-primary:hover {
+        background: #2ecc71;
+        border-color: #2ecc71;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-seedling logo-icon"></i>
+        <span class="logo-text">FreshBites</span>
+      </div>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="add-sale.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>New Sale</span></a></li>
+            <li><a href="orders.html" class="nav-item"><i class="fas fa-concierge-bell"></i><span>Orders</span></a></li>
+            <li><a href="sales.html" class="nav-item"><i class="fas fa-history"></i><span>Transaction History</span></a></li>
+            <li><a href="menu-list.html" class="nav-item"><i class="fas fa-list-ul"></i><span>Menu List</span></a></li>
+            <li><a href="add-menu-item.html" class="nav-item active"><i class="fas fa-utensils"></i><span>Add Menu Item</span></a></li>
+            <li><a href="expenses.html" class="nav-item"><i class="fas fa-money-bill-wave"></i><span>All Expenses</span></a></li>
+            <li><a href="analysis.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Analysis</span></a></li>
+            <li><a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+            <li><a href="login.html" class="nav-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="main-header">
+        <h1>Add New Menu Item</h1>
+      </header>
+
+      <form id="add-menu-item-form">
+        <div class="card">
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="product-name" class="form-label">Product Name</label>
+              <input type="text" class="form-control" id="product-name" required>
+            </div>
+            <div class="mb-3">
+              <label for="product-price" class="form-label">Price</label>
+              <input type="number" class="form-control" id="product-price" step="0.01" min="0" required>
+            </div>
+            <div class="mb-3">
+              <label for="product-image-url" class="form-label">Image URL (Optional)</label>
+              <input type="url" class="form-control" id="product-image-url" placeholder="e.g., https://example.com/pizza.jpg">
+            </div>
+          </div>
+          <div class="card-footer text-end">
+            <div id="form-feedback" class="mt-2 text-start"></div>
+            <button type="submit" class="btn btn-primary">Add Item to Menu</button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    // Ensure this script is inside the <body> or loaded after the DOM is ready
+    document.getElementById('add-menu-item-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const productName = document.getElementById('product-name').value;
+      const productPrice = parseFloat(document.getElementById('product-price').value);
+      const productImageUrl = document.getElementById('product-image-url').value;
+      const feedbackDiv = document.getElementById('form-feedback');
+
+      feedbackDiv.innerHTML = ''; // Clear previous feedback
+
+      if (!productName || isNaN(productPrice) || productPrice < 0) {
+        feedbackDiv.innerHTML = '<div class="alert alert-danger py-2">Please enter a valid product name and price.</div>';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/menu-items', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ name: productName, price: productPrice, image_url: productImageUrl }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          feedbackDiv.innerHTML = `<div class="alert alert-success py-2">Menu item "${productName}" added successfully!</div>`;
+          document.getElementById('add-menu-item-form').reset(); // Clear form
+          setTimeout(() => feedbackDiv.innerHTML = '', 3000); // Clear after 3 seconds
+        } else {
+          feedbackDiv.innerHTML = `<div class="alert alert-danger py-2">Failed to add menu item: ${result.error || 'Unknown error'}</div>`;
+        }
+      } catch (error) {
+        console.error('Error adding menu item:', error);
+        alert('An error occurred while adding the menu item.');
+      }
+    });
+  </script>
+</body>
+</html>
